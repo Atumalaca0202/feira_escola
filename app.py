@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request
-
 from dados import oficinas
+from processamento import validar_grupo, filtrar_oficinas
 # 3. Importe aqui as duas funções de processamento.py.
 
 app = Flask(__name__)
@@ -12,10 +12,24 @@ def consultar():
         return render_template("oficinas.html")
 
     texto = request.form.get("pessoas", "")
+    tamanho, erro = validar_grupo(texto)
+    
+    if erro is not None:
+        return render_template(
+            "oficinas.html",
+            resultado=None,
+            erro=erro
+        )
+
+    resultado = filtrar_oficinas(oficinas, tamanho)
+
+    return render_template(
+        "oficinas.html",
+        resultado=resultado,
+        erro=None
+    )
     # 3. Substitua a resposta provisória abaixo pela integração da consulta.
     # O template oficinas.html espera as variáveis resultado e erro.
-    return render_template("oficinas.html", pendente=True)
-
 
 if __name__ == "__main__":
     app.run()
